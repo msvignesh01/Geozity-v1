@@ -10,9 +10,3 @@
 frontend/dist
 .pytest_cache
 .deployment
-verification
-README.md
-BROWSER_CHECKS.md
-PROJECT_MAP.md
-VERIFICATION.md
-option_a_build_plan.md

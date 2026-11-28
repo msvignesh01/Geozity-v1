@@ -1,30 +1,18 @@
-# Using Geozity
+# User guide
 
-Open [the current globe app](https://geozity-globe.vercel.app). The Version 1 hackathon scope is finding places and reading their details, with optional voice. There is no sign-in requirement.
+Enter a request such as **museums in London** or **parks near Bengaluru**.
+Select a result card or its map pin to focus the matching place. Follow-up
+requests can reuse the previous search area.
 
-1. Choose Parks in Bengaluru, or type Cafes in Yeshwanthpur, Bengaluru and choose Find places.
-2. If asked which location you mean, select the matching location. Broad states/countries need a city or neighborhood.
-3. Read the numbered cards and matching pins. Select either to focus a place. Details can include address, opening hours and linked article information; missing details are stated honestly.
-4. Ask Cafes instead to reuse the current area. A named new location changes the area.
-5. Change Within to 1, 3, 5 or 10 km for the next search. Distances are straight-line, not walking/driving time.
-6. Choose Start fresh to cancel the current search and clear results, area, search context and shared device coordinates from app state. It stops spoken playback; it does not revoke browser permissions or erase provider records.
+If a request needs a location, name an area or enable the optional device
+location control. Map data is community-maintained, so addresses and hours
+may be incomplete.
 
-Supported categories: hospitals, parks, cafes, restaurants, pharmacies, museums, attractions, libraries and supermarkets. At most ten returned places are shown; this is not a complete inventory or a guarantee of the nearest business.
+Supported outcomes are intentionally distinct: an empty result is not the same
+as an unknown location, an unsupported category, or a temporary provider
+failure. Retry temporary failures; refine the area or category for empty
+results.
 
-## Optional location
-
-Choose Use my location and allow the browser prompt if desired, then ask for places near me. If permission is denied, type an area instead. Location is optional and the selected search area reaches map providers.
-
-## Optional voice
-
-When enabled, choose Indian / mixed languages · Sarvam or English / international · ElevenLabs. Read the provider privacy link and tick consent, then choose Record question. Stop when finished; recording stops automatically before 30 seconds. Review the editable transcript and choose Find places yourself. Sarvam converts Indian/mixed speech to English text. Accuracy depends on language, accent, audio and provider availability.
-
-Read answer aloud · AI voice speaks the English answer through the selected service. Geozity does not save recordings; the provider has its own data policy. Voice is optional and has limited daily allowance; typing remains available when voice alone is unavailable. This is not a hands-free continuous voice assistant.
-
-## Honest limits
-
-An empty result is different from an outage. Check the area/category if no matches appear. Follow an error's retry guidance; an exhausted daily allowance needs time to reset, not repeated clicks. If the map cannot load, use the available result list and retry the map control. The earlier website may display a service-waking message because its Render server can sleep; the current globe uses a different server.
-
-Place hours and map records may be incomplete or outdated. Hospitals/pharmacies carry a medical caution; contact local emergency services for an emergency. The app does not verify availability, accept bookings or plan routes/outings. There are no saved favorites, accounts, friend rooms or public plans. Physical-phone and human voice acceptance remains pending. Future roadmap features are paused until the owner resumes them.
-
-The [earlier website](https://geozity.vercel.app) remains separate. Its Use my GPS and conversational-memory controls belong to the earlier interface, not this guide's current globe controls.
+Distances are straight-line estimates, not travel times. For medical queries,
+the interface displays a safety notice; contact local emergency services in an
+emergency.

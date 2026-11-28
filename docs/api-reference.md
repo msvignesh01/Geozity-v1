@@ -1,57 +1,27 @@
 # API reference
 
-Current globe API, checked against globe/src/server/app.ts and globe/src/domain/contracts.ts on 16 November 2026. The website calls same-origin /api through Vercel; direct Worker origin is https://geozity-api.geozity-globe.workers.dev. Local website/API is http://127.0.0.1:8780.
+The browser sends same-origin requests to the Flask service. Responses include
+an attribution string when search data is returned.
 
-## Access and safety
+## `GET /api/health`
 
-Anonymous search uses a signed HttpOnly, SameSite=Strict session cookie (Secure on HTTPS); it is not account authentication. POST requests validate origin, initialize/verify sessions and require configured storage. Cross-site browser requests are rejected. Origin checks are not authorization for private records. Follow-up/choice tokens are signed, session-bound and expire after one hour. Treat them as sensitive context; do not fabricate or reuse them across sessions.
+Returns `status: "ok"` and product metadata when the Flask process is running.
+It does not check external provider availability.
 
-## GET /api/health
+## `POST /api/chat`
 
-Returns status, product, platform, storage and aiMode. Current platform is Cloudflare Workers and storage is Supabase. aiMode is configured or rule_based. This is process/configuration health, not a live provider or database connectivity test.
+The JSON body contains `message` (1–1000 characters), with optional
+`user_location` (`lat` and `lon`), `last_context` (`location_name`, `lat`,
+`lon`, and `category`), and `pending_category`.
 
-## GET /api/config
+Successful responses use one of these statuses:
 
-Returns voiceEnabled, speechEnabled, voiceProviders and mapStyleUrl. Provider names are sarvam and elevenlabs. Availability reflects switches, keys and configured limits, not proof of unused remaining quota. No secrets are returned.
+- `ready`: places were found.
+- `needs_location`: the request needs a named area or device location.
+- `unsupported_category`: the requested place category is not supported.
+- `location_not_found`: the named area could not be resolved.
+- `no_results`: the search completed without matching places.
 
-## POST /api/location/search
-
-JSON fields:
-
-| Field          | Rule                                                          |
-| -------------- | ------------------------------------------------------------- |
-| requestId      | Required UUID                                                 |
-| question       | Required trimmed string, 1–500 characters                     |
-| deviceLocation | Optional/null numeric lat [-90,90], lon [-180,180]            |
-| contextToken   | Optional/null signed context, maximum 5000 characters         |
-| choiceToken    | Optional/null signed location choice, maximum 5000 characters |
-| radiusMeters   | 1000, 3000, 5000 or 10000; default 5000                       |
-
-Unknown root fields are rejected; maximum location-request body is 16 KiB.
-
-Response variants:
-
-| status              | Fields beyond status/requestId                                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| ready               | summary, aiMode (ai_verified or rule_based), safetyNotice, resolvedLocation, contextToken, places (1–10), cached |
-| needs_clarification | question, choices (up to five label/token pairs), contextToken                                                   |
-| no_results          | summary, resolvedLocation, contextToken, radiusMeters                                                            |
-| failed              | message, errorCode, retryable                                                                                    |
-
-Locations contain label, lat and lon. Each place contains id, rank, name, category, lat, lon, address, openingHours, distanceMeters, distanceLabel, osmUrl, wikiSummary, wikiUrl and retrievedAt (UTC timestamp). Address/hours/article fields can be null. Category is hospital, park, cafe, restaurant, pharmacy, museum, attraction, library or supermarket. Distances are straight-line. Unsupported requests return failed with UNSUPPORTED_CATEGORY; do not infer success from HTTP 200 alone. Provider/cache status is explicit; current successful searches return cached=false.
-
-## POST /api/voice/transcribe
-
-Body is audio/wav: mono 16 kHz, 16-bit PCM with the validated 44-byte WAV header, 0.1–30 seconds and at most 960044 bytes. X-Voice-Provider selects sarvam or elevenlabs (default elevenlabs). Returns JSON text, at most 500 characters. The UI records only after consent, converts audio and asks for transcript review before search. Sarvam uses translation mode to produce English text.
-
-## POST /api/voice/speak
-
-Strict JSON object with text (1–500 trimmed characters) and optional provider (sarvam or elevenlabs, default elevenlabs). Returns audio/wav or audio/mpeg based on returned bytes. Voice must be enabled and the relevant allowance available. The route's shared body limit is 960044 bytes; that does not relax the text limit.
-
-## Failure semantics
-
-Public error responses contain status=failed, requestId, errorCode, message and retryable. Relevant HTTP statuses are 400 invalid input/context/audio, 403 denied origin, 413 oversized body, 429 allowance reached, 502 invalid/unavailable provider output or configuration, 503 unavailable setup/storage/provider/service and 504 timeout. Search outcome variants such as clarification or unsupported category may be HTTP 200. Unknown routes return 404 with an error field instead of the normal failure envelope. API responses are no-store. Consumers should validate the response contract, not assume every JSON response has the same fields.
-
-## Earlier Flask contract
-
-frontend/ uses POST /api/chat, not /api/location/search. It sends message (1–1000 characters), optional user_location, last_context and pending_category; replies use snake_case names and ready, needs_location, unsupported_category, location_not_found, no_results or error. Its health uses ai_mode=rule_based. See backend/services/validation.py and frontend/src/api.ts. Do not interchange the two contracts.
+Invalid requests return 400, oversized requests return 413, provider or
+capacity failures return 503, and unexpected failures return 500. Search
+results are bounded to ten named places and use a five-kilometre search radius.

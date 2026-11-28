@@ -1,39 +1,7 @@
 # Developer setup
 
-## Current globe app
-
-Run commands from the repository root unless shown otherwise. Use Node.js 24 (the package requires >=24 and <25) and pnpm with the committed lockfile.
-
-Copy only missing settings from the root .env.example into the existing root .env.local; preserve existing credentials. The current app needs GEOAPIFY_API_KEY, SUPABASE_URL and either SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY. The Supabase usage table/function must already be installed in the intended project. Adding keys alone does not create them. Database changes require owner approval; do not rerun the SQL blindly on an initialized database.
-
-```powershell
-Set-Location globe
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Open http://127.0.0.1:8780/. The dev command runs setup:local and serves the website and local Worker together. setup:local reads nonempty settings from globe/.dev.vars, globe/.env.local and root .env.local in that precedence order (later files win), writes only allowed settings to ignored globe/.dev.vars and generates a session signing secret when absent. It does not upload secrets or initialize Supabase. Local requests use the configured Supabase project and real provider quotas; this is not automatically an isolated test database.
-
-AI and voice default off in the sample. Enable only when intentionally testing a configured account, with nonzero allowances. The separate check-ai and check-voice scripts call providers directly and may consume credits outside the application's usage counters.
-
-## Repeatable checks
-
-Inside globe/:
-
-```powershell
-pnpm test
-pnpm typecheck
-pnpm format:check
-pnpm build
-```
-
-pnpm test:browser runs desktop/mobile browser cases with intercepted API responses, using Chrome and synthetic microphone input. It may start the dev server and regenerate local settings. It is not proof of physical-device or live-provider behavior. No standalone ESLint command is configured.
-
-Explicit real-provider checks are pnpm test:live, pnpm test:ai:live and pnpm test:voice:live. These consume provider capacity. The map live suite uses real Geoapify with a temporary local PostgreSQL-compatible database bridge; it does not verify hosted Supabase. See [verification](verification.md).
-
-## Earlier React/Flask app
-
-Use Python 3.11 and Node 24. From the repository root:
+The preserved application uses Python 3.11+, Node.js, and pnpm. Install the
+locked dependencies before starting local development:
 
 ```powershell
 python -m venv backend/.venv
@@ -41,9 +9,16 @@ python -m venv backend/.venv
 Push-Location frontend
 pnpm install --frozen-lockfile
 Pop-Location
-.\scripts\start-local.ps1
 ```
 
-Open http://127.0.0.1:5000/. That script checks/builds frontend/ and starts Flask; it does not start the globe. Earlier-app checks are Python pytest under backend/, and pnpm test, pnpm typecheck and pnpm build inside frontend/. backend/tests/browser_server.py --fixtures is only a synthetic test entrypoint and must never host the real product.
+Run `.\scripts\start-local.ps1` from the repository root and open
+http://127.0.0.1:5000/. The script builds `frontend/` and starts Flask, so
+the browser and API share one origin.
 
-Never paste credentials into chat, commit .env files or use another person's hosting credentials. Hosted changes require the correct Vignesh account and approved scope.
+For separate development, run Flask with
+`.\backend\.venv\Scripts\python.exe backend/app.py` and Vite from `frontend/`.
+Vite forwards `/api` requests to port 5000. The backend can also be started
+directly with `.\backend\.venv\Scripts\python.exe backend/app.py`.
+
+Copy `.env.example` to `.env.local` only when replacing provider endpoints or
+configuring an optional Geoapify key. Never commit `.env.local`.
